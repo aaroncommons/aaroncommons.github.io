@@ -2,67 +2,111 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CFD & Adjoint Optimisation – GEKO Turbulence Model</title>
+    <title>Development of a Machine-Learning Assisted Framework for Calibrating the GEKO Turbulence Model to Improve Aircraft Performance Predictions</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 </head>
 <body>
 
 <h1>Development of a Machine-Learning Assisted Framework for Calibrating the GEKO Turbulence Model to Improve Aircraft Performance Predictions</h1>
+<p><strong>MSc Mechanical Engineering Research Project, Trinity College Dublin, 2026</strong></p>
 
-<h3>Context</h3>
+<h3>Project Background and Objectives</h3>
 <p>
-Computational Fluid Dynamics is an essential tool in aircraft design, providing one of the most 
-    cost-effective means of evaluating an aircraft's aerodynamic performance. As the aviation industry 
-    aims to achieve net-zero carbon emissions by 2050, there is an increased reliance on CFD to support 
-    the development of more fuel-efficient aircraft designs. However, industrial CFD is currently limited 
-    in its ability to accurately predict turbulent flow behaviour, often yielding poor and unreliable 
-    performance predictions on aircraft simulations. The GEKO turbulence model has been introduced to 
-    address some of these limitations by allowing its parameters to be calibrated to match the expected 
-    turbulent flow behaviour. However, selecting optimal GEKO parameters is a complex task that requires 
-    expert judgement and guidance based on experimental data. 
-My MSc thesis will investigate the capabilities of the GEKO turbulence model to improve predictions of 
-    aircraft drag polars and surface pressure distributions compared with current RANS modelling procedures. 
-    The work will utilise numerical techniques, such as adjoint optimisation and machine learning, to 
-    systematically identify the set of GEKO coefficients that yields the best predictions relative to 
-    experimental data. The long-term goal of this research is to provide a computationally efficient tool 
-    that enables more reliable aircraft performance predictions for use during the early stages of aircraft 
-    design.
-
+As the aviation industry pushes to achieve net-zero carbon emissions by 2050, the development of more fuel-efficient aircraft requires highly accurate and computationally efficient simulation tools. However, the current landscape of computational fluid dynamics (CFD) tools is insufficient for achieving this. While high-fidelity models are far too computationally expensive for industrial CFD use, lower-fidelity Reynolds-Averaged Navier-Stokes (RANS) models lack the accuracy required for detailed aircraft design.
 </p>
-
-<h3>Objectives</h3>
-<ul>
-    <li>Investigate the improvements in aircraft performance predictions of an aircraft by calibrating the 
-        model at multiple points across the design space. </li>
-    <li>Apply numerical techniques such as adjoint optimisation and machine learning to assist in finding 
-        the optimal set of GEKO parameters.</li>
-    <li>Assess the generalisability of the tuning framework on a secondary aircraft geometry.</li>
-    <li>Investigate improvements in performance predictions by using the error in surface pressure 
-        distribution as the optimisation target.</li>
-</ul>
+<p>
+The Generalised <i>k</i> &minus; <i>&omega;</i> (GEKO) turbulence model aims to address some of the limitations of RANS by allowing the user to manually alter six free parameters that change the treatment of turbulent flow. However, identifying the optimal combination of parameters is a non-trivial, six-dimensional optimisation task that varies with the operating conditions considered. Previous studies of the GEKO model in aircraft CFD have been limited to optimising only two coefficients at a single operating point, through a design of experiment approach [refs].
+</p>
+<p>
+The objective of my MSc research project was to develop a computationally efficient framework for optimising GEKO coefficients across a range of operating conditions, improving the accuracy of CFD lift and drag predictions. The project employs a machine learning approach, enabling the calibration of four GEKO coefficients across a range of aircraft Mach numbers (<i>Ma</i>) and angles of attack (<i>&alpha;</i>)
+</p>
 
 <h3>Methodology</h3>
+<p>
+The approach was to develop a machine learning-based surrogate model for an aircraft CFD model. This surrogate model would accurately reproduce the global aircraft drag and lift predictions for any input GEKO parameter combination across a range of operating conditions. The trained surrogate would provide near-instantaneous evaluations of the CFD model predictions and an efficient means of searching the GEKO parameter space to find the set that minimises the error in the CFD prediction.
+</p>
+<p>The steps taken can be summarised as follows:</p>
 <ol>
-    <li>Mesh and validate baseline RANS model. </li>
-    <li>Set up an adjoint tuning framework using ANSYS Fluent to optimise the GEKO coefficients aimed at 
-        minimising the error between the experimental result.</li>
-    <li>Generate a database of input design parameters and associated optimised GEKO coefficients and train a 
-        neural network to learn the mapping between them.</li>
-    <li>Using the trained neural network, find the optimal set of GEKO coefficients and apply them to an unseen 
-        aircraft geometry. Compare with baseline results.</li>
-    <li>Using the average error in surface pressure distribution as the optimisation target, find a new set of 
-        tuned GEKO coefficients and assess improvements in the model predictive capabilities.</li>
+    <li>Validated an existing CFD model of the NASA Common Research Model (CRM) in ANSYS Fluent.</li>
+</ol>
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_1.png" alt="Image placeholder 1" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>NASA CRM geometry used for the CFD model in this research</figcaption>
+</figure>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_2.png" alt="Image placeholder 2" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Meshing scheme used for the NASA CRM CFD simulation</figcaption>
+</figure>
+
+<ol start="2">
+    <li>Defined the surrogate input parameter space, consisting of four adjustable GEKO coefficients, Mach number and angle of attack.</li>
+    <li>Used Latin Hypercube Sampling (LHS) to generate a representative set of input parameter combinations.</li>
+    <li>Develop Python scripts to initialise a CFD run for each LHS sample, execute a batch simulation using high-performance computing (HPC) resources, and extraction of the corresponding lift and drag coefficients. This formed the dataset for ML training.</li>
+    <li>Developed and trained an artificial neural network (ANN) capable of reproducing the CFD lift and drag predictions.</li>
 </ol>
 
-<p>
-<a href="../documents/MSc_Thesis_Document_Aaron_Commons 2.pdf">
-            Full thesis document available here
-        </a>
-</p>
-    
-<p>
-<a href="../index.html">← Back to homepage</a>
-</p>
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_3.png" alt="Image placeholder 3" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>The general architecture for the surrogate ANN. For any input GEKO parameter set [<i>C</i><sub>SEP</sub>, <i>C</i><sub>NW</sub>, <i>C</i><sub>CURV</sub>, <i>C</i><sub>CORN</sub>] and operating conditions [<i>Ma</i>, <i>&alpha;</i>], the surrogate would provide a prediction of the associated CFD lift and drag coefficient [<i>C</i><sub>L</sub>, <i>C</i><sub>D</sub>]</figcaption>
+</figure>
+
+<ol start="6">
+    <li>Applied Bayesian Optimisation (BO) to improve the accuracy of the ANN through hyperparameter optimisation and sequential sampling.</li>
+    <li>Used the optimised surrogate to efficiently explore the GEKO parameter space and identify the parameter combination that minimised the discrepancies between the CFD predictions and experimental wind-tunnel measurements .</li>
+</ol>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_4.png" alt="Image placeholder 4" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Workflow of the methodology used in the research project</figcaption>
+</figure>
+
+<h3>Results</h3>
+<p>The optimisation of the ANN resulted in a reduction of the average drag prediction error from 1.52% to 0.41% and the mean lift prediction error from 1.50% to 0.34% .</p>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_5.png" alt="Image placeholder 5" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Average ANN lift and drag coefficient errors for each stage in the ANN optimisation</figcaption>
+</figure>
+
+<p>The final optimised model is shown to very accurately reproduce the dependence of <i>C</i><sub>L</sub> and <i>C</i><sub>D</sub> on Mach number and angle of attack, as well as the fluctuations induced by different GEKO parameter combinations.</p>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_6.png" alt="Image placeholder 6" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Comparison of the final surrogate model drag and lift coefficient predictions to the CFD outputs for the evaluation dataset</figcaption>
+</figure>
+
+<p>The optimised surrogate was then used to find the optimal set of GEKO parameters across a range of selected operating points. At each operating point considered, the tuned GEKO model is shown to provide better agreement with the experimental results, with an average reduction in mean absolute drag error of 71.5% and mean absolute lift error of 70.1%.</p>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_7.png" alt="Image placeholder 7" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Comparison of drag coefficient prediction from the default and calibrated GEKO models with the experimental measurements at <i>Ma</i> = 0.85. The corresponding absolute drag coefficient errors are included on the secondary axis.</figcaption>
+</figure>
+
+<figure class="centered-figure" style="text-align: center;">
+    <img src="images/placeholder_8.png" alt="Image placeholder 8" style="display:block; margin:auto; width:70%; max-width:100%;">
+    <figcaption>Comparison of lift coefficient prediction from the default and calibrated GEKO models with the experimental measurements at <i>Ma</i> = 0.85. The corresponding absolute lift coefficient errors are included on the secondary axis.</figcaption>
+</figure>
+
+<h3>Key Findings and Conclusions</h3>
+<p>The following findings and conclusions were drawn from the research:</p>
+<ul>
+    <li>The ML-based approach enabled the calibration process to be expanded to four adjustable GEKO coefficients across a range of operating conditions.</li>
+    <li>The trained surrogate provided a computationally efficient means of identifying the optimal GEKO parameter set.</li>
+    <li>The optimal GEKO coefficients varied with the operating condition considered, verifying the need for a multi-design-point calibration approach.</li>
+    <li>The greatest improvements in accuracy by the optimised GEKO model were achieved at higher Mach numbers and angles of attack, where there are more adverse pressure gradients and flow separation and the CFD result is more sensitive to the treatment of turbulence</li>
+    <li>Future research should focus on extending the approach to different aircraft geometries and assessing its performance on an unseen aircraft geometry to understand how well it performs in an exploratory capacity.</li>
+</ul>
+
+<h3>Skills Developed</h3>
+<p><strong>Computational Fluid Dynamics</strong>: Aircraft modelling and analysis through ANSYS Fluent</p>
+<p><strong>Python Automation</strong>: Development of Python scripts for automating the model initialisation and extraction of simulation data.</p>
+<p><strong>High-Performance Computing</strong>: Submission and running of CFD simulations through a HPC interface.</p>
+<p><strong>Machine Learning</strong>: Development, training and testing of artificial neural networks using TensorFlow.</p>
+<p><strong>Numerical Optimisation</strong>: Implementation of Bayesian optimisation for hyperparameter optimisation, sequential sampling and GEKO coefficient optimisation.</p>
+
+<p>For a more detailed description of the project, literature review, methodology and result, please see the <a href="../documents/MSc_Thesis_Report.pdf">full thesis document here</a></p>
+<p><a href="../index.html">&larr; Return to homepage</a></p>
 
 </body>
 </html>
