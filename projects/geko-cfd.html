@@ -17,32 +17,27 @@ As the aviation industry pushes to achieve net-zero carbon emissions by 2050 [1]
 The Generalised <i>k</i> &minus; <i>&omega;</i> (GEKO) turbulence model aims to address some of the limitations of RANS by allowing the user to manually alter six free parameters that change the treatment of turbulent flow in a CFD model. However, identifying the optimal configuration of parameters is a non-trivial, six-dimensional optimisation task that varies with the application and operating conditions considered. Previous studies of the GEKO model in aircraft CFD have been limited to optimising only two coefficients at a single operating point, through a design of experiment approach [2], [3].
 </p>
 <p>
-The objective of my MSc research project was to develop a computationally efficient framework for optimising GEKO coefficients across a range of operating conditions, improving the accuracy of CFD lift and drag predictions. The project employs a machine learning approach, enabling the calibration of four GEKO coefficients across a range of aircraft Mach numbers (<i>Ma</i>) and angles of attack (<i>&alpha;</i>)
+The objective of my MSc research project was to develop a computationally efficient framework for optimising GEKO coefficients for an aircraft CFD simulation across a range of operating conditions, improving the accuracy of CFD lift and drag predictions. The project employs a machine learning approach, enabling the calibration of four GEKO coefficients across a range of aircraft Mach numbers (<i>Ma</i>) and angles of attack (<i>&alpha;</i>).
 </p>
 
 <h3>Methodology</h3>
 <p>
-The approach was to develop a machine learning-based surrogate model for an aircraft CFD model. This surrogate model would accurately reproduce the global aircraft drag and lift predictions for any input GEKO parameter combination across a range of operating conditions. The trained surrogate would provide near-instantaneous evaluations of the CFD model predictions and an efficient means of searching the GEKO parameter space to find the set that minimises the error in the CFD prediction.
+The approach taken was to develop a machine learning-based surrogate model for an aircraft CFD model. This surrogate model would accurately reproduce the global aircraft drag and lift predictions for any input GEKO parameter combination across a range of operating conditions. The trained surrogate would provide near-instantaneous evaluations of the CFD model predictions and an efficient means of searching the GEKO parameter space to find the set that minimises the error in the CFD prediction.
 </p>
 <p>The steps taken can be summarised as follows:</p>
 <ol>
-    <li>Validated an existing CFD model of the NASA Common Research Model (CRM) in ANSYS Fluent.</li>
+    <li>Validated an existing CFD model of the NASA Common Research Model (CRM) in ANSYS Fluent [3].</li>
 </ol>
 <figure class="centered-figure" style="text-align: center;">
     <img src="images/crm_geometry.png" alt="Image placeholder 1" style="display:block; margin:auto; width:70%; max-width:100%;">
-    <figcaption>NASA CRM geometry used for the CFD model in this research</figcaption>
-</figure>
-
-<figure class="centered-figure" style="text-align: center;">
-    <img src="images/crm_mesh.png" alt="Image placeholder 2" style="display:block; margin:auto; width:70%; max-width:100%;">
-    <figcaption>Meshing scheme used for the NASA CRM CFD simulation</figcaption>
+    <figcaption>NASA CRM geometry used in the CFD model.</figcaption>
 </figure>
 
 <ol start="2">
     <li>Defined the surrogate input parameter space, consisting of four adjustable GEKO coefficients, Mach number and angle of attack.</li>
     <li>Used Latin Hypercube Sampling (LHS) to generate a representative set of input parameter combinations.</li>
-    <li>Develop Python scripts to initialise a CFD run for each LHS sample, execute a batch simulation using high-performance computing (HPC) resources, and extraction of the corresponding lift and drag coefficients. This formed the dataset for ML training.</li>
-    <li>Developed and trained an artificial neural network (ANN) capable of reproducing the CFD lift and drag predictions.</li>
+    <li>Develop Python scripts to initialise a CFD run for each LHS sample, execute a batch simulation using high-performance computing (HPC) resources, and extract of the corresponding lift and drag coefficients. This formed the initial dataset for ML training.</li>
+    <li>Developed and trained an artificial neural network (ANN) capable of reproducing the CFD lift and drag predictions for any input GEKO combination and operating condition.</li>
 </ol>
 
 <figure class="centered-figure" style="text-align: center;">
